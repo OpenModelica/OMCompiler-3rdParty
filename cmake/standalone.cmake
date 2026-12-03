@@ -67,16 +67,6 @@ option(OM_OMC_ENABLE_OPTIMIZATION "Build the old Optimization Runtime (moo, ipop
 option(OM_OMC_ENABLE_PRIMME "Build PRIMME." ON)
 option(OM_OMC_ENABLE_COLPACK "Build ColPack." ON)
 
-# --- from OpenModelica/cmake/OMCPThreads.cmake -----------------------------
-# gc links to this. Only the non-MSVC branch is reproduced: the standalone
-# build targets GCC and MSYS2/UCRT64, both of which take that branch. An MSVC
-# standalone build would additionally need PThreads4W (e.g. from vcpkg).
-find_package(Threads)
-add_library(OMCPThreads INTERFACE)
-target_link_libraries(OMCPThreads INTERFACE Threads::Threads ${CMAKE_DL_LIBS})
-target_compile_definitions(OMCPThreads INTERFACE OM_HAVE_PTHREADS)
-add_library(OMCPThreads::OMCPThreads ALIAS OMCPThreads)
-
 # --- from OpenModelica/CMakeLists.txt --------------------------------------
 # SUNDIALS is configured with LAPACK enabled below, and moo/ipopt needs BLAS.
 find_package(BLAS)
