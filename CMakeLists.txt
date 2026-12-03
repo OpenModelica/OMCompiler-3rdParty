@@ -164,34 +164,6 @@ else()
                         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 
-# Boehm GC
-# We use pthreads API even on Windows
-set(CMAKE_USE_PTHREADS_INIT ON)
-
-option(GC_BUILD_SHARED_LIBS "Build shared libraries" ON)
-option(enable_java_finalization "Support for java finalization" OFF)
-option(enable_gcj_support "Support for gcj" OFF)
-option(enable_large_config "Optimize for large heap or root set" ON)
-omc_add_subdirectory(gc)
-target_include_directories(omcgc PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/gc/include)
-# make sure every target that links to gc-lib has its sources
-# compiled with -DGC_WIN32_PTHREADS (for pthreads on Windows, i.e., OMDev or MSVC)
-# Or -DGC_THREADS (for auto detection on other systems.)
-# Even on Windows OM uses pthreads. GC_WIN32_PTHREADS is required
-# to be set explicitly for use of pthreads API on Windows.
-if(WIN32)
-  target_compile_definitions(omcgc PUBLIC GC_WIN32_PTHREADS)
-else()
-  target_compile_definitions(omcgc PUBLIC GC_THREADS)
-endif()
-
-# Finally add an alias for clarity purposes.
-add_library(omc::3rd::omcgc ALIAS omcgc)
-
-
-
-
-
 # libffi
 option(OM_USE_SYSTEM_LIBFFI "Use system libffi" OFF)
 if(OM_USE_SYSTEM_LIBFFI)
