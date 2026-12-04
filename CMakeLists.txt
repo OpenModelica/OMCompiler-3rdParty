@@ -164,28 +164,6 @@ else()
                         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 
-# libffi
-option(OM_USE_SYSTEM_LIBFFI "Use system libffi" OFF)
-if(OM_USE_SYSTEM_LIBFFI)
-  find_package(LibFFI MODULE REQUIRED)
-  add_library(ffi INTERFACE)
-  target_include_directories(ffi INTERFACE ${LIBFFI_INCLUDE_DIRS})
-  target_link_libraries(ffi INTERFACE ${LIBFFI_LIBRARIES})
-# Only the C omc calls into libffi.
-elseif(CMAKE_CROSSCOMPILING AND (OM_OMC_ENABLE_RUST OR NOT OM_OMC_ENABLE_COMPILER))
-  add_library(ffi INTERFACE)
-else()
-  omc_add_subdirectory(libffi)
-  target_include_directories(ffi INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/libffi/include)
-  # Currently the libffi setup puts the configure-generated headers in the
-  # `build directory`/include folder
-  target_include_directories(ffi INTERFACE ${libffi_BINARY_DIR}/include)
-endif()
-add_library(omc::3rd::ffi ALIAS ffi)
-
-
-
-
 # libzmq
 option(OM_USE_SYSTEM_ZMQ "Use system zmq" OFF)
 if(OM_USE_SYSTEM_ZMQ)
