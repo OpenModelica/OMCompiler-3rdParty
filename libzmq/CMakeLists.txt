@@ -974,9 +974,10 @@ endif ()
 foreach (readme ${readme-docs})
   configure_file (${CMAKE_CURRENT_SOURCE_DIR}/${readme} ${CMAKE_CURRENT_BINARY_DIR}/${readme}.txt)
 
-  if (NOT ZMQ_BUILD_FRAMEWORK)
-    install (FILES ${CMAKE_CURRENT_BINARY_DIR}/${readme}.txt DESTINATION share/zmq)
-  endif ()
+  # OM: disabled, collides with system zeromq (share/zmq).
+  # if (NOT ZMQ_BUILD_FRAMEWORK)
+  #   install (FILES ${CMAKE_CURRENT_BINARY_DIR}/${readme}.txt DESTINATION share/zmq)
+  # endif ()
 endforeach ()
 
 if (WITH_DOC)
