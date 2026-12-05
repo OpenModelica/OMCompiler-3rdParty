@@ -97,7 +97,10 @@ if(NOT OM_USE_SYSTEM_EXPAT)
   set(EXPAT_DEBUG_POSTFIX "" CACHE STRING "Library filename postfix for Debug builds" FORCE)
 endif()
 # zlib is added above, so FMIL picks up that target instead of building its own copy.
-omc_add_subdirectory(fmi-library)
+# EXCLUDE_FROM_ALL drops FMIL's install rules, which put headers in include/, where
+# they collide with a system fmilib. The rules below install them in FMIL/.
+omc_add_subdirectory(fmi-library EXCLUDE_FROM_ALL)
+set_target_properties(fmilib PROPERTIES EXCLUDE_FROM_ALL FALSE)
 
 # For now we deal with FMIL's nonsensical structure here. They really need to
 # fix up their structure as a whole! It is quite non-conventional.
@@ -107,8 +110,7 @@ omc_add_subdirectory(fmi-library)
 # We create a top level 'include' directory (in the build tree, so that the
 # fmi-library submodule stays clean) that matches their include structure when FMIL is installed-to-be-used.
 # This is how every library should be. That way when you install the library you just change the include
-# path and every include will be resolved as it was during build time.  Ideally it should even be in  'include/FMIL/'
-# but that won't match how they install their files right now.
+# path and every include will be resolved as it was during build time.
 set(FMIL_INCLUDE_DIR ${FMILibrary_BINARY_DIR}/include)
 file(MAKE_DIRECTORY ${FMIL_INCLUDE_DIR})
 # Do not ask me why the fmilib.h is in the cmake.config directory.
@@ -130,6 +132,14 @@ file(COPY ${FMILibrary_SOURCE_DIR}/ThirdParty/FMI/default/FMI2 DESTINATION ${FMI
 file(COPY ${FMILibrary_SOURCE_DIR}/ThirdParty/FMI/default/FMI3 DESTINATION ${FMIL_INCLUDE_DIR})
 
 file(COPY ${FMILibrary_BINARY_DIR}/fmilib_config_include/fmilib_config.h DESTINATION ${FMIL_INCLUDE_DIR})
+
+install(TARGETS fmilib ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+install(DIRECTORY ${FMIL_INCLUDE_DIR}/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/FMIL
+        FILES_MATCHING PATTERN "*.h")
+install(FILES ${FMILibrary_SOURCE_DIR}/FMILIB_Readme.txt
+              ${FMILibrary_SOURCE_DIR}/FMILIB_License.txt
+              ${FMILibrary_SOURCE_DIR}/FMILIB_Acknowledgements.txt
+        DESTINATION ${CMAKE_INSTALL_DOCDIR})
 
 # We give this new directory as include dir for targets that depend on FMIL.
 target_include_directories(fmilib INTERFACE ${FMIL_INCLUDE_DIR})

@@ -153,12 +153,15 @@ foreach (cminpack_lib ${cminpack_libs})
     target_compile_definitions (${cminpack_lib} PRIVATE CMINPACK_USE_BLAS)
   endif ()
 
-  install (TARGETS ${cminpack_lib} EXPORT CMinpackConfig
+  # OM: no EXPORT; the CMake package config (share/cminpack) would collide
+  # OM: with system cminpack and nothing consumes it. Install only the archives.
+  install (TARGETS ${cminpack_lib}
     LIBRARY DESTINATION ${CMINPACK_LIB_INSTALL_DIR} COMPONENT library
     ARCHIVE DESTINATION ${CMINPACK_LIB_INSTALL_DIR} COMPONENT library
     RUNTIME DESTINATION bin COMPONENT library)
-  install (FILES ${cminpack_hdrs} DESTINATION ${CMINPACK_INCLUDE_INSTALL_DIR}
-    COMPONENT cminpack_hdrs)
+  # OM: header install disabled, collides with system cminpack (include/cminpack-1).
+  # install (FILES ${cminpack_hdrs} DESTINATION ${CMINPACK_INCLUDE_INSTALL_DIR}
+  #   COMPONENT cminpack_hdrs)
 
   set_target_properties (${cminpack_lib} PROPERTIES
     POSITION_INDEPENDENT_CODE ON
@@ -183,7 +186,8 @@ foreach (cminpack_lib ${cminpack_libs})
 
 endforeach ()
 
-install (EXPORT CMinpackConfig DESTINATION share/cminpack NAMESPACE cminpack::)
+# OM: disabled, collides with system cminpack (share/cminpack).
+# install (EXPORT CMinpackConfig DESTINATION share/cminpack NAMESPACE cminpack::)
 
 # OM: Exclude examples
 #add_subdirectory (examples)
